@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Literature Card Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading" class="screen">
+            <div class="loading-spinner"></div>
+            <p>Connecting to game server...</p>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="mainMenu" class="screen">
+            <div class="container">
+                <header class="game-header">
+                    <h1>Literature Card Game</h1>
+                    <p class="subtitle">Team-based multiplayer card collecting game</p>
+                </header>
+
+                <div class="menu-section">
+                    <div class="player-setup">
+                        <label for="playerName">Your Name</label>
+                        <input type="text" id="playerName" placeholder="Enter your name" maxlength="20">
+                    </div>
+
+                    <div class="menu-buttons">
+                        <button id="createRoomBtn" class="btn primary">Create New Room</button>
+                        <button id="joinRoomBtn" class="btn secondary">Join Existing Room</button>
+                    </div>
+                </div>
+
+                <div class="rules-section">
+                    <button id="rulesBtn" class="btn tertiary">How to Play</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Room Modal -->
+        <div id="createRoomModal" class="modal">
+            <div class="modal-content">
+                <h2>Create New Room</h2>
+                <form id="createRoomForm">
+                    <div class="form-group">
+                        <label for="roomPassword">Password (Optional)</label>
+                        <input type="text" id="roomPassword" placeholder="Leave empty for public room">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="maxPlayers">Number of Players</label>
+                        <select id="maxPlayers">
+                            <option value="6">6 Players (2 vs 2 vs 2) - Recommended</option>
+                            <option value="9">9 Players (3 vs 3 vs 3)</option>
+                            <option value="12">12 Players (4 vs 4 vs 4)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numberOfTeams">Number of Teams</label>
+                        <select id="numberOfTeams">
+                            <option value="2">2 Teams (Classic)</option>
+                            <option value="3" selected>3 Teams (Recommended)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Game Settings</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="allowClaimAnytime">
+                                Allow claims at any time (not just your turn)
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="allowBluffing">
+                                Allow bluffing (ask for cards you hold yourself)
+                                <small class="help-text">Makes it harder to deduce card locations</small>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="incorrectClaimPenalty">Incorrect Claim Penalty</label>
+                            <select id="incorrectClaimPenalty">
+                                <option value="cancel">Cancel half-suit (no one gets it)</option>
+                                <option value="forfeit-to-opponents">Give to opposing team</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="button" id="cancelCreate" class="btn secondary">Cancel</button>
+                        <button type="submit" class="btn primary">Create Room</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Join Room Modal -->
+        <div id="joinRoomModal" class="modal">
+            <div class="modal-content">
+                <h2>Join Room</h2>
+                <form id="joinRoomForm">
+                    <div class="form-group">
+                        <label for="roomCode">Room Code</label>
+                        <input type="text" id="roomCode" placeholder="Enter room code" maxlength="6" style="text-transform: uppercase;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="joinPassword">Password</label>
+                        <input type="text" id="joinPassword" placeholder="Enter password (if required)">
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="button" id="cancelJoin" class="btn secondary">Cancel</button>
+                        <button type="submit" class="btn primary">Join Room</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rules Modal -->
+        <div id="rulesModal" class="modal">
+            <div class="modal-content">
+                <h2>How to Play Literature</h2>
+                <div class="rules-content">
+                    <h3>Objective</h3>
+                    <p>Work with your team to collect complete half-suits (sets of 6 cards) by asking opponents for specific cards.</p>
+                    
+                    <h3>Setup</h3>
+                    <ul>
+                        <li>48 cards (remove all four 8s from a standard deck)</li>
+                        <li>8 half-suits: Low (2-7) and High (9-A) for each suit</li>
+                        <li>Teams of 3 vs 3 (6 players) or 4 vs 4 (8 players)</li>
+                    </ul>
+
+                    <h3>Gameplay</h3>
+                    <ol>
+                        <li><strong>Ask for Cards:</strong> On your turn, ask an opponent for a specific card</li>
+                        <li><strong>Valid Questions:</strong> Must have another card from same half-suit, cannot ask teammates, cannot ask for cards you have</li>
+                        <li><strong>Successful Ask:</strong> If they have it, you get the card and continue your turn</li>
+                        <li><strong>Failed Ask:</strong> If they don't have it, their turn begins</li>
+                        <li><strong>Claim Sets:</strong> When your team has all 6 cards of a half-suit, claim it by stating who has which cards</li>
+                    </ol>
+
+                    <h3>Winning</h3>
+                    <p>The team that claims the most half-suits wins the game!</p>
+                </div>
+                <button id="closeRules" class="btn primary">Got It!</button>
+            </div>
+        </div>
+
+        <!-- Game Lobby -->
+        <div id="gameLobby" class="screen">
+            <div class="container">
+                <div class="lobby-header">
+                    <h2>Room: <span id="roomCodeDisplay"></span></h2>
+                    <button id="copyRoomCode" class="btn tertiary">Copy Room Code</button>
+                </div>
+
+                <div class="game-setup">
+                <div class="players-section">
+                    <div class="players-header">
+                        <h3>Players</h3>
+                        <div class="player-controls">
+                            <button id="addNPCBtn" class="btn tertiary">Add AI Player</button>
+                        </div>
+                    </div>
+                    <div id="playersList" class="players-grid"></div>
+                </div>                                        <div class="teams-section">
+                        <h3>Teams</h3>
+                        <div id="teamsContainer" class="teams-container">
+                            <!-- Teams will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lobby-actions">
+                    <button id="startGameBtn" class="btn primary" disabled>Start Game</button>
+                    <button id="leaveLobbyBtn" class="btn secondary">Leave Room</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-table-layout">
+                <!-- Game Header -->
+                <div class="game-header-bar">
+                    <div class="current-turn">
+                        <span id="currentTurnDisplay">Waiting for game to start...</span>
+                    </div>
+                    <div class="game-info">
+                        <span id="roomCodeInGame"></span>
+                    </div>
+                </div>
+
+                <!-- Table Layout with Players -->
+                <div class="table-container">
+                    <!-- Players positioned around the table -->
+                    <div class="players-circle">
+                        <!-- Players will be dynamically positioned here -->
+                        <div id="playersAroundTable" class="players-positions"></div>
+                    </div>
+
+                    <!-- Central Table Area -->
+                    <div class="table-center">
+                        <!-- Teams Score Display -->
+                    <div class="center-scores">
+                        <div id="teamScoresContainer">
+                            <!-- Team scores will be populated dynamically -->
+                        </div>
+                    </div>                        <!-- Last Question Display -->
+                        <div class="last-question-center">
+                            <div id="lastQuestionDisplay" class="question-text">No questions asked yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Claimed Sets Display -->
+                <div class="claimed-sets-bar">
+                    <div id="teamClaimsContainer" class="team-claims">
+                        <!-- Team claims will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Player's Hand (Bottom of Screen) -->
+                <div class="player-hand-section">
+                    <div class="hand-header">
+                        <h4>Your Cards</h4>
+                        <span class="card-count" id="handCardCount">0 cards</span>
+                    </div>
+                    <div id="playerCards" class="cards-hand"></div>
+                </div>
+
+                <!-- Game Actions Panel -->
+                <div class="actions-panel">
+                    <div class="action-tabs">
+                        <button class="tab-btn active" data-tab="ask">Ask Card</button>
+                        <button class="tab-btn" data-tab="claim">Make Claim</button>
+                        <button class="tab-btn game-control" data-tab="controls">Game</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="askTab" class="tab-pane active">
+                            <div class="action-form">
+                                <div class="form-row">
+                                    <select id="targetPlayer">
+                                        <option value="">Select opponent...</option>
+                                    </select>
+                                    <select id="requestCard">
+                                        <option value="">Select card...</option>
+                                    </select>
+                                </div>
+                                <button id="askCardBtn" class="btn primary full-width">Ask for Card</button>
+                            </div>
+                        </div>
+                        
+                        <div id="claimTab" class="tab-pane">
+                            <div class="action-form">
+                                <select id="claimHalfSuit" class="full-width">
+                                    <option value="">Select half-suit to claim...</option>
+                                    <option value="low-hearts">Low Hearts (2-7♥)</option>
+                                    <option value="high-hearts">High Hearts (9-A♥)</option>
+                                    <option value="low-diamonds">Low Diamonds (2-7♦)</option>
+                                    <option value="high-diamonds">High Diamonds (9-A♦)</option>
+                                    <option value="low-clubs">Low Clubs (2-7♣)</option>
+                                    <option value="high-clubs">High Clubs (9-A♣)</option>
+                                    <option value="low-spades">Low Spades (2-7♠)</option>
+                                    <option value="high-spades">High Spades (9-A♠)</option>
+                                </select>
+                                <button id="claimBtn" class="btn secondary full-width">Make Claim</button>
+                            </div>
+                        </div>
+                        
+                        <div id="controlsTab" class="tab-pane">
+                            <div class="action-form game-controls">
+                                <p class="controls-warning">⚠️ Game control options</p>
+                                
+                                <div class="settings-section">
+                                    <h4>Settings</h4>
+                                    <button id="toggleSoundBtn" class="btn tertiary full-width">🔊 Sound: ON</button>
+                                </div>
+
+                                <div class="shortcuts-section">
+                                    <h4>Keyboard Shortcuts</h4>
+                                    <div class="shortcuts-list">
+                                        <div class="shortcut-item"><kbd>A</kbd> → Ask Card Tab</div>
+                                        <div class="shortcut-item"><kbd>C</kbd> → Claim Tab</div>
+                                        <div class="shortcut-item"><kbd>G</kbd> → Game Controls</div>
+                                        <div class="shortcut-item"><kbd>S</kbd> → Toggle Sound</div>
+                                        <div class="shortcut-item"><kbd>Enter</kbd> → Submit Action</div>
+                                        <div class="shortcut-item"><kbd>Esc</kbd> → Close Modal</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="game-exit-section">
+                                    <h4>Exit Game</h4>
+                                    <button id="forfeitBtn" class="btn danger full-width">Forfeit Game</button>
+                                    <button id="exitBtn" class="btn danger full-width">Exit Game</button>
+                                    <p class="controls-help">
+                                        <strong>Forfeit:</strong> End the game for all players<br>
+                                        <strong>Exit:</strong> Leave the game (others continue)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claim Modal -->
+        <div id="claimModal" class="modal">
+            <div class="modal-content">
+                <h2>Claim Half-Suit</h2>
+                <div id="claimModalContent">
+                    <p>Select who has which cards in the <span id="claimingHalfSuit"></span>:</p>
+                    <div id="claimAssignments"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button id="cancelClaim" class="btn secondary">Cancel</button>
+                    <button id="confirmClaim" class="btn primary">Confirm Claim</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game End Modal -->
+        <div id="gameEndModal" class="modal">
+            <div class="modal-content">
+                <div id="gameEndContent">
+                    <h2 id="gameEndTitle">Game Over!</h2>
+                    <div id="gameEndDetails"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button id="playAgainBtn" class="btn primary">Play Again</button>
+                    <button id="returnToMenuBtn" class="btn secondary">Main Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Messages -->
+        <div id="errorToast" class="toast error"></div>
+        <div id="successToast" class="toast success"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/shared/gameConstants.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

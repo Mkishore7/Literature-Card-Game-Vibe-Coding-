@@ -1,0 +1,33 @@
+{
+  "name": "literature-card-game",
+  "version": "1.0.0",
+  "description": "Multiplayer Literature card game with password-protected rooms",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "build": "echo 'No build step required for vanilla JS frontend'",
+    "test": "echo 'Tests not implemented yet'"
+  },
+  "keywords": [
+    "literature",
+    "card-game",
+    "multiplayer",
+    "socket.io",
+    "real-time"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.5",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

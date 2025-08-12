@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "test": "mocha ai.test.js && cd server && mocha server.test.js",
+    "test:server": "cd server && mocha server.test.js",
+    "test:ai": "mocha ai.test.js",
+    "test:watch": "mocha ai.test.js --watch",
+    "dev": "cd server && node server.js"
+  }
+}
